@@ -1,7 +1,7 @@
 GIT
-  remote: https://github.com/nullscreen/yt.git
-  revision: a3abce8f655eb754845402d2dd4701e93a82a8f8
-  branch: master
+  remote: https://github.com/kangkyu/yt.git
+  revision: 62f4c46417bbe8318aaddb05bdb72735b4584c49
+  branch: kangkyu/url-fix
   specs:
     yt (0.34.1)
       activesupport
@@ -434,7 +434,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  gslide (~> 0.1)
+  gslide (~> 0.2)
   importmap-rails
   jbuilder
   kamal
