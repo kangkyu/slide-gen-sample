@@ -1,6 +1,5 @@
 class DataFashion
-  VIDEO_LIMIT = 20
-  UPLOAD_DAYS = 10
+  RECENT_DAYS = 10
 
   attr_reader :activity
 
@@ -11,9 +10,9 @@ class DataFashion
   def fetch_data
     payload = find_channels(activity.channel_url_list.map { |url| channel_id(url) }.uniq).map do |channel|
       videos = recent_videos(channel)
-      raise "#{channel.title} has no public videos" if videos.empty?
+      raise "#{channel.title} has no videos in the last #{RECENT_DAYS} days" if videos.empty?
 
-      { title: channel.title, average_views: average_views(videos), recent_uploads: recent_uploads(channel), engagement_rate: engagement_rate(videos) }
+      { title: channel.title, average_views: average_views(videos), recent_uploads: videos.size, engagement_rate: engagement_rate(videos) }
     end
     payload = payload.sort_by { |row| -(row[:engagement_rate] || -1) }
 
@@ -38,28 +37,23 @@ class DataFashion
     channels
   end
 
-  # Reads the uploads playlist ("UC..." => "UU..."), as a search costs 100 times the quota.
-  # A page of 50 leaves enough videos after skipping streams that are live or not started yet.
+  # All videos of the last days, so that every channel is measured over the same period.
+  # Reads the uploads playlist ("UC..." => "UU..."), as a search costs 100 times the quota,
+  # page by page until a page has no recent video.
   def recent_videos(channel)
+    start = RECENT_DAYS.days.ago
     uploads = Yt::Playlist.new(id: channel.id.sub(/\AUC/, "UU"))
-    video_ids = uploads.playlist_items.first(50).map(&:video_id)
-    return [] if video_ids.empty?
+    pages = uploads.playlist_items.each_slice(50).take_while { |items| items.any? { |item| item.published_at >= start } }
 
-    Yt::Collections::Videos.new.where(id: video_ids.join(","), part: "snippet,statistics")
-      .select { |video| [nil, "none"].include? video.live_broadcast_content }
-      .sort_by(&:published_at).reverse.first(VIDEO_LIMIT)
+    videos = pages.flat_map do |items|
+      Yt::Collections::Videos.new.where(id: items.map(&:video_id).join(","), part: "snippet,statistics").map { |video| video }
+    end
+    # Skips streams that are live or not started yet
+    videos.select { |video| video.published_at >= start && [nil, "none"].include?(video.live_broadcast_content) }
   end
 
   def average_views(videos)
     (videos.sum { |video| video.view_count.to_i } / videos.size.to_f).round
-  end
-
-  # Reads page by page until a page has no recent upload, as a busy channel can have hundreds.
-  def recent_uploads(channel)
-    uploads = Yt::Playlist.new(id: channel.id.sub(/\AUC/, "UU"))
-    start = UPLOAD_DAYS.days.ago
-    pages = uploads.playlist_items.each_slice(50).take_while { |items| items.any? { |item| item.published_at >= start } }
-    pages.flatten.count { |item| item.published_at >= start }
   end
 
   # Likes and comments per 100 views. Videos that hide their likes are left out.

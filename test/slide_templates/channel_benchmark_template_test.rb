@@ -36,7 +36,7 @@ class ChannelBenchmarkTemplateTest < ActiveSupport::TestCase
       "Beta", "500", "5", "15.0%",
       "Alpha", "1,234,567", "10", "n/a",
       "Beta wins.",
-      "Public YouTube data, Dec 12, 2026. Last 20 videos, Shorts included. Engagement = (likes + comments) / views."
+      "Public YouTube data, Dec 12, 2026. All videos of the last 10 days, Shorts included. Engagement = (likes + comments) / views."
     ], texts
   end
 end

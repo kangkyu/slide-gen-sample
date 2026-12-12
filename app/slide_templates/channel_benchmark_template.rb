@@ -5,7 +5,7 @@ class ChannelBenchmarkTemplate < BaseTemplate
     heading_text("YouTube Channel Benchmark", margin_x - 7, margin_y)
     benchmark_table(margin_x, 88)
     takeaway_text(data["takeaway"], margin_x, 316)
-    footnote_text("Public YouTube data, #{Date.current.strftime("%b %-d, %Y")}. Last #{DataFashion::VIDEO_LIMIT} videos, Shorts included. Engagement = (likes + comments) / views.", margin_x, 374)
+    footnote_text("Public YouTube data, #{Date.current.strftime("%b %-d, %Y")}. All videos of the last #{DataFashion::RECENT_DAYS} days, Shorts included. Engagement = (likes + comments) / views.", margin_x, 374)
   end
 
   def black_color
@@ -184,7 +184,7 @@ class ChannelBenchmarkTemplate < BaseTemplate
       ]
     })
 
-    table_row(generated_id, 0, ["Channel", "Avg views", "Recent #{DataFashion::UPLOAD_DAYS}-day uploads", "Engagement rate"], gray_color)
+    table_row(generated_id, 0, ["Channel", "Avg views", "Recent #{DataFashion::RECENT_DAYS}-day uploads", "Engagement rate"], gray_color)
 
     channels.each_with_index do |channel, index|
       table_row(generated_id, index + 1, [

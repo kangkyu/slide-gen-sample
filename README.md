@@ -9,9 +9,11 @@ into a slide deck by hand is slow, so this app builds the benchmark for you in o
 
 The slide compares 2 to 6 channels and writes the takeaway:
 
-- Average views on the last 20 videos (Shorts included, live and upcoming streams skipped)
-- Recent uploads: how many videos in the last 10 days
+- Average views per video
+- Recent uploads: how many videos
 - Engagement rate: total likes and comments divided by total views
+
+All three use every video of the last 10 days (Shorts included, live and upcoming streams skipped).
 
 ## Demo
 
