@@ -26,12 +26,12 @@ class Slide < ApplicationRecord
       @presentation = Gslide::Presentation.new(presentation_id, auth: @editor)
       retry
     rescue => e
-      debugger
+      Rails.logger.error "Slide #{id} failed: #{e.full_message(highlight: false)}"
       failed!
       broadcast_status_update
     end
   rescue => e
-    debugger
+    Rails.logger.error "Slide #{id} failed: #{e.full_message(highlight: false)}"
     failed!
     broadcast_status_update
   end
