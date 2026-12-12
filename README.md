@@ -4,14 +4,20 @@ Fetch data from YouTube API data, and automatically generate Google
 Slides file with it, for a use case of both API in Ruby (use `yt`
 gem and `gslide` gem).
 
-**What problem this solves:** checking what's trending on YouTube and copying it
-into a slide deck by hand is slow, so this app builds the report for you in one click.
+**What problem this solves:** comparing YouTube channels and copying the numbers
+into a slide deck by hand is slow, so this app builds the benchmark for you in one click.
+
+The slide compares 2 to 6 channels and writes the takeaway:
+
+- Average views on the last 20 videos (Shorts included, live and upcoming streams skipped)
+- Recent uploads: how many videos in the last 10 days
+- Engagement rate: total likes and comments divided by total views
 
 ## Demo
 
 ![Generating a Top 5 Comedy Videos slide and downloading it as a PDF](docs/demo.gif)
 
-Paste the ID of an empty Google Slides file and click **Generate**. To share the
+Paste the YouTube channel URLs and the URL (or ID) of an empty Google Slides file and click **Generate**. To share the
 result as a PDF, use **File → Download → PDF Document** in Google Slides.
 
 ## Getting started

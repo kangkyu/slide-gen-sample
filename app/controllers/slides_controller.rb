@@ -38,6 +38,6 @@ class SlidesController < ApplicationController
   private
 
   def slides_params
-    params.require(:slide).permit(:presentation_id)
+    params.require(:slide).permit(:presentation_id, :channel_urls)
   end
 end

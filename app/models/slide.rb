@@ -1,15 +1,21 @@
 class Slide < ApplicationRecord
+  CHANNEL_COUNT = 2..6 # more rows do not fit on one slide
+
   belongs_to :user
+
+  # Text from the form. Not saved, only passed to the job.
+  attr_accessor :channel_urls
 
   enum :status, %i[pending successful failed]
 
   validates :presentation_id, format: { with: /\A[a-zA-Z0-9_-]{44}\Z/,
-    message: "requires 44 letters" }, allow_nil: true
+    message: "must be a Google Slides URL or ID" }, allow_nil: true
+  validate :channel_urls_can_be_compared, on: :create
 
   after_commit :process, on: :create
 
   def process
-    ActivityJob.perform_later self
+    ActivityJob.perform_later self, channel_urls
   end
 
   def run
@@ -36,6 +42,15 @@ class Slide < ApplicationRecord
     broadcast_status_update
   end
 
+  def channel_url_list
+    channel_urls.to_s.split(/[\s,]+/).reject(&:empty?).uniq
+  end
+
+  # Accepts the URL of a presentation, too
+  def presentation_id=(id_or_url)
+    super Gslide::Presentation.file_id_in(id_or_url.to_s.strip).to_s
+  end
+
   def presentation_url
     presentation.link_url if presentation
   end
@@ -47,8 +62,18 @@ class Slide < ApplicationRecord
   end
 
   def generate_slide
-    template = TrendingVideosTemplate.new(presentation, data)
+    template = ChannelBenchmarkTemplate.new(presentation, data)
     template.render
+  end
+
+  def channel_urls_can_be_compared
+    unless CHANNEL_COUNT.cover?(channel_url_list.size)
+      errors.add :channel_urls, "must list #{CHANNEL_COUNT.min} to #{CHANNEL_COUNT.max} channels"
+    end
+
+    unless channel_url_list.all? { |url| url.include?("youtube.com/") || url.start_with?("UC") }
+      errors.add :channel_urls, "must be YouTube channel URLs or IDs"
+    end
   end
 
   def data_fashion
