@@ -35,7 +35,7 @@
 
             <% if signed_in? %>
               <div class="flex items-center space-x-4">
-                <span class="text-sm text-slate-600"><%#= current_user.email_address %></span>
+                <span class="text-sm text-slate-600"><%= current_user.email_address %></span>
                 <%= button_to "Sign out", session_path, method: :delete,
                     class: "text-sm text-slate-600 hover:text-slate-900 transition-colors" %>
               </div>
