@@ -17,7 +17,7 @@ All three use every video of the last 10 days (Shorts included, live and upcomin
 
 ## Demo
 
-![Generating a Top 5 Comedy Videos slide and downloading it as a PDF](docs/demo.gif)
+![Generating a YouTube Channel Benchmark slide from five channel URLs](docs/demo.gif)
 
 Paste the YouTube channel URLs and the URL (or ID) of an empty Google Slides file and click **Generate**. To share the
 result as a PDF, use **File → Download → PDF Document** in Google Slides.
